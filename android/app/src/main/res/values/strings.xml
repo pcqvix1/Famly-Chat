@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">FamlyChat</string>
+    <string name="title_activity_main">FamlyChat</string>
+    <string name="package_name">com.famly.app</string>
+    <string name="custom_url_scheme">com.famly.app</string>
+</resources>

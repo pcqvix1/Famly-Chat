@@ -1,0 +1,56 @@
+{
+  "appId": "com.famly.app",
+  "appName": "FamlyChat",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "https://www.gstatic.com",
+      "https://api.cloudinary.com",
+      "https://cdn.jsdelivr.net",
+      "https://*.firebaseapp.com",
+      "https://*.googleapis.com",
+      "https://firebasestorage.googleapis.com",
+      "https://famly-8f61d.web.app"
+    ],
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0b141a",
+    "buildOptions": {
+      "keystorePath": "",
+      "keystorePassword": "",
+      "keystoreAlias": "",
+      "keystoreAliasPassword": "",
+      "releaseType": "AAB"
+    }
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "backgroundColor": "#0b141a",
+      "showSpinner": false,
+      "androidSplashResourceName": "splash",
+      "androidScaleType": "CENTER_CROP",
+      "splashFullScreen": true,
+      "splashImmersive": false
+    },
+    "PushNotifications": {
+      "presentationOptions": []
+    },
+    "Keyboard": {
+      "resize": "body",
+      "style": "dark",
+      "resizeOnFullScreen": true
+    },
+    "StatusBar": {
+      "style": "dark",
+      "backgroundColor": "#0b141a",
+      "overlay": false
+    },
+    "CapacitorUpdater": {
+      "autoUpdate": false
+    }
+  }
+}

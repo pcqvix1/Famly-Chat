@@ -1,0 +1,28 @@
+{
+  "name": "famly-chat",
+  "version": "1.0.0",
+  "description": "FamlyChat - Aplicativo de mensagens em tempo real (Web, PWA e Capacitor)",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build-www.mjs",
+    "lint:syntax": "node --check app.js && node --check firebase-config.js && node --check worker.js && node --check firebase-messaging-sw.js && node --check capacitor-setup.js && node --check live-update.js",
+    "cap:sync": "npm run build && npx cap sync",
+    "build:ota": "npm run build && node scripts/build-ota.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/camera": "^9.0.1",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/keyboard": "^9.0.0",
+    "@capacitor/push-notifications": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
+    "@capgo/capacitor-updater": "^9.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}

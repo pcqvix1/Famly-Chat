@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email != null;
+    }
+
+    function userEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    match /users/{email} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && userEmail() == email.lower();
+
+      match /devices/{deviceId} {
+        allow read, write: if isSignedIn() && userEmail() == email.lower();
+      }
+    }
+
+    match /fcm_tokens_map/{token} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && request.resource.data.userId == userEmail();
+    }
+
+    match /chats/{chatId} {
+      function isChatParticipant() {
+        return isSignedIn() && (
+          (resource != null && resource.data.participants != null && userEmail() in resource.data.participants) ||
+          (request.resource != null && request.resource.data.participants != null && userEmail() in request.resource.data.participants) ||
+          chatId.split('_')[0] == userEmail() ||
+          chatId.split('_')[1] == userEmail()
+        );
+      }
+
+      allow read, write: if isChatParticipant();
+
+      match /messages/{messageId} {
+        allow read, create, update: if isSignedIn() && (
+          chatId.split('_')[0] == userEmail() ||
+          chatId.split('_')[1] == userEmail() ||
+          userEmail() in get(/databases/$(database)/documents/chats/$(chatId)).data.participants
+        );
+        allow delete: if isSignedIn() && resource.data.senderEmail == userEmail();
+      }
+    }
+
+    match /groups/{groupId} {
+      function isGroupMember() {
+        return isSignedIn() && userEmail() in resource.data.members;
+      }
+
+      allow read: if isGroupMember();
+      allow create: if isSignedIn() && userEmail() in request.resource.data.members;
+      allow update: if isGroupMember();
+      allow delete: if isGroupMember() && resource.data.admin == userEmail();
+
+      match /messages/{messageId} {
+        function isParentGroupMember() {
+          return isSignedIn() && userEmail() in get(/databases/$(database)/documents/groups/$(groupId)).data.members;
+        }
+
+        allow read, create, update: if isParentGroupMember();
+        allow delete: if isParentGroupMember() && resource.data.senderEmail == userEmail();
+      }
+    }
+  }
+}

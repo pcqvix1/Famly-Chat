@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0b141a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>FamlyChat - Conecte-se com sua Família</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon.png" type="image/png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            background-color: var(--bg-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            flex-direction: column;
+            gap: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .auth-links {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: -6px;
+        }
+
+        .auth-link-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 13px;
+            cursor: pointer;
+            padding: 4px 0;
+        }
+
+        .auth-link-btn:hover {
+            text-decoration: underline;
+        }
+
+        .success-message {
+            background: rgba(0, 168, 132, 0.12);
+            border: 1px solid var(--success);
+            color: var(--success);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            text-align: center;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+    </style>
+</head>
+
+<body data-theme="dark">
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.body.setAttribute('data-theme', savedTheme);
+        })();
+    </script>
+
+    <div id="splash-screen">
+        <div class="spinner"></div>
+        <p>Carregando...</p>
+    </div>
+
+    <div class="auth-wrapper" style="display: none;">
+        <div class="auth-container">
+            <div class="auth-logo">
+                <div class="auth-logo-icon">
+                    <i class="bi bi-chat-heart-fill"></i>
+                </div>
+                <h1>FamlyChat</h1>
+                <p>Conecte-se com quem você ama</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab active" id="tab-login">Entrar</button>
+                <button type="button" class="auth-tab" id="tab-register">Criar Conta</button>
+            </div>
+
+            <form class="auth-form" id="login-form">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" placeholder="seu@email.com" autocomplete="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Senha</label>
+                    <input type="password" id="login-password" placeholder="Sua senha" autocomplete="current-password" required>
+                </div>
+                <div class="auth-links">
+                    <button type="button" class="auth-link-btn" id="btn-forgot-password">Esqueci minha senha</button>
+                </div>
+                <div id="login-error" class="error-message"></div>
+                <div id="login-success" class="success-message"></div>
+                <button type="submit" class="btn-primary" id="btn-login-submit">
+                    <i class="bi bi-box-arrow-in-right"></i> Entrar
+                </button>
+            </form>
+
+            <form class="auth-form" id="register-form" style="display: none;">
+                <div class="form-group">
+                    <label for="register-name">Nome Completo</label>
+                    <input type="text" id="register-name" placeholder="Seu nome" autocomplete="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-email">Email</label>
+                    <input type="email" id="register-email" placeholder="seu@email.com" autocomplete="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Senha</label>
+                    <input type="password" id="register-password" placeholder="Mínimo 6 caracteres"
+                        autocomplete="new-password" required minlength="6">
+                </div>
+                <div id="register-error" class="error-message"></div>
+                <button type="submit" class="btn-primary" id="btn-register-submit">
+                    <i class="bi bi-person-plus-fill"></i> Criar Conta
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="capacitor.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="capacitor-setup.js"></script>
+
+    <script>
+        (function () {
+            'use strict';
+
+            firebase.initializeApp(window.FAMLY_FIREBASE_CONFIG);
+            const auth = firebase.auth();
+            const db = firebase.firestore();
+
+            auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./firebase-messaging-sw.js').catch(() => {});
+            }
+
+            auth.onAuthStateChanged((user) => {
+                if (user) {
+                    window.location.href = 'chat.html';
+                } else {
+                    const splash = document.getElementById('splash-screen');
+                    const wrapper = document.querySelector('.auth-wrapper');
+                    if (splash) splash.style.display = 'none';
+                    if (wrapper) wrapper.style.display = 'flex';
+                }
+            });
+
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const loginError = document.getElementById('login-error');
+            const loginSuccess = document.getElementById('login-success');
+            const registerError = document.getElementById('register-error');
+            const btnLoginSubmit = document.getElementById('btn-login-submit');
+            const btnRegisterSubmit = document.getElementById('btn-register-submit');
+            const btnForgotPassword = document.getElementById('btn-forgot-password');
+
+            function clearMessages() {
+                [loginError, loginSuccess, registerError].forEach((el) => {
+                    if (el) {
+                        el.textContent = '';
+                        el.classList.remove('show');
+                    }
+                });
+            }
+
+            tabLogin.addEventListener('click', () => {
+                clearMessages();
+                tabLogin.classList.add('active');
+                tabRegister.classList.remove('active');
+                loginForm.style.display = 'flex';
+                registerForm.style.display = 'none';
+            });
+
+            tabRegister.addEventListener('click', () => {
+                clearMessages();
+                tabRegister.classList.add('active');
+                tabLogin.classList.remove('active');
+                registerForm.style.display = 'flex';
+                loginForm.style.display = 'none';
+            });
+
+            [loginForm, registerForm].forEach((form) => {
+                form.addEventListener('input', clearMessages);
+            });
+
+            btnForgotPassword.addEventListener('click', async () => {
+                clearMessages();
+                const email = document.getElementById('login-email').value.trim().toLowerCase();
+                if (!email) {
+                    loginError.textContent = 'Digite seu email acima para recuperar a senha.';
+                    loginError.classList.add('show');
+                    return;
+                }
+                try {
+                    await auth.sendPasswordResetEmail(email);
+                    loginSuccess.textContent = 'Email de redefinição enviado! Verifique sua caixa de entrada.';
+                    loginSuccess.classList.add('show');
+                } catch (error) {
+                    loginError.textContent = getErrorMessage(error.code);
+                    loginError.classList.add('show');
+                }
+            });
+
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                clearMessages();
+                const email = document.getElementById('login-email').value.trim().toLowerCase();
+                const password = document.getElementById('login-password').value;
+
+                btnLoginSubmit.disabled = true;
+                btnLoginSubmit.innerHTML = '<i class="bi bi-hourglass-split"></i> Entrando...';
+
+                try {
+                    await auth.signInWithEmailAndPassword(email, password);
+                } catch (error) {
+                    loginError.textContent = getErrorMessage(error.code);
+                    loginError.classList.add('show');
+                    btnLoginSubmit.disabled = false;
+                    btnLoginSubmit.innerHTML = '<i class="bi bi-box-arrow-in-right"></i> Entrar';
+                }
+            });
+
+            registerForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                clearMessages();
+                const name = document.getElementById('register-name').value.trim();
+                const email = document.getElementById('register-email').value.trim().toLowerCase();
+                const password = document.getElementById('register-password').value;
+
+                if (name.length < 2) {
+                    registerError.textContent = 'Por favor, insira seu nome completo.';
+                    registerError.classList.add('show');
+                    return;
+                }
+
+                btnRegisterSubmit.disabled = true;
+                btnRegisterSubmit.innerHTML = '<i class="bi bi-hourglass-split"></i> Criando conta...';
+
+                try {
+                    const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                    const user = userCredential.user;
+
+                    await user.updateProfile({ displayName: name });
+
+                    await db.collection('users').doc(email).set({
+                        name: name,
+                        email: email,
+                        photoURL: null,
+                        status: 'Olá! Estou usando o FamlyChat',
+                        contacts: [],
+                        blocked: [],
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
+                        isOnline: true
+                    });
+                } catch (error) {
+                    registerError.textContent = getErrorMessage(error.code);
+                    registerError.classList.add('show');
+                    btnRegisterSubmit.disabled = false;
+                    btnRegisterSubmit.innerHTML = '<i class="bi bi-person-plus-fill"></i> Criar Conta';
+                }
+            });
+
+            function getErrorMessage(code) {
+                const messages = {
+                    'auth/email-already-in-use': 'Este email já está em uso.',
+                    'auth/invalid-email': 'Email inválido.',
+                    'auth/weak-password': 'A senha deve ter pelo menos 6 caracteres.',
+                    'auth/user-not-found': 'Usuário não encontrado.',
+                    'auth/wrong-password': 'Senha incorreta.',
+                    'auth/too-many-requests': 'Muitas tentativas. Tente novamente mais tarde.',
+                    'auth/invalid-credential': 'Email ou senha incorretos.',
+                    'auth/network-request-failed': 'Erro de conexão. Verifique sua internet.'
+                };
+                return messages[code] || 'Ocorreu um erro. Tente novamente.';
+            }
+        })();
+    </script>
+</body>
+
+</html>

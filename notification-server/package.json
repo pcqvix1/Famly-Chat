@@ -1,0 +1,12 @@
+{
+  "name": "famly-notification-server",
+  "version": "1.0.0",
+  "description": "Servidor leve de notificações push FCM para o FamlyChat (plano Spark)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0"
+  }
+}

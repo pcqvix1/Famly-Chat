@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0b141a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>FamlyChat</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon.png" type="image/png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="preconnect" href="https://www.gstatic.com">
+    <link rel="preconnect" href="https://api.cloudinary.com">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-theme="dark">
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.body.setAttribute('data-theme', savedTheme);
+        })();
+    </script>
+
+    <div class="app-container">
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="user-profile" id="user-profile-btn">
+                    <div class="avatar" id="user-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <span id="user-name">Carregando...</span>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn" id="btn-new-chat" title="Nova conversa">
+                        <i class="bi bi-chat-left-text-fill"></i>
+                    </button>
+                    <div style="position: relative;">
+                        <button class="icon-btn" id="btn-menu" title="Menu">
+                            <i class="bi bi-three-dots-vertical"></i>
+                        </button>
+                        <div class="dropdown-menu" id="main-menu">
+                            <div class="dropdown-item" id="menu-new-group">
+                                <i class="bi bi-people-fill"></i>
+                                <span>Novo grupo</span>
+                            </div>
+                            <div class="dropdown-item" id="menu-settings">
+                                <i class="bi bi-gear-fill"></i>
+                                <span>Configurações</span>
+                            </div>
+                            <div class="dropdown-item" id="menu-theme">
+                                <i class="bi bi-sun-fill"></i>
+                                <span>Modo claro</span>
+                            </div>
+                            <div class="dropdown-item danger" id="menu-logout">
+                                <i class="bi bi-box-arrow-right"></i>
+                                <span>Sair</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="search-box">
+                <div class="search-input-wrapper">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="search-input" placeholder="Pesquisar conversa...">
+                </div>
+            </div>
+
+            <div class="conversation-list" id="conversation-list">
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Carregando conversas...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-main" id="chat-main">
+            <div class="welcome-screen" id="welcome-screen">
+                <svg class="welcome-icon" viewBox="0 0 303 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd" clip-rule="evenodd"
+                        d="M229.565 160.229C262.212 149.245 286.931 118.241 283.39 73.4194C278.009 5.31929 212.315 -11.5738 171.472 8.48135C115.79 35.2733 63.7877 -4.6337 36.0274 16.7795C-11.6938 52.9959 -12.5165 111.146 32.9356 150.217C46.3686 161.953 63.3564 172 81.0254 172H218.464C222.721 172 226.441 166.835 229.565 160.229Z"
+                        fill="var(--primary)" fill-opacity="0.1" />
+                    <path
+                        d="M150.5 85.5C150.5 97.3741 140.874 107 129 107C117.126 107 107.5 97.3741 107.5 85.5C107.5 73.6259 117.126 64 129 64C140.874 64 150.5 73.6259 150.5 85.5Z"
+                        stroke="var(--primary)" stroke-width="3" />
+                    <path
+                        d="M195.5 85.5C195.5 97.3741 185.874 107 174 107C162.126 107 152.5 97.3741 152.5 85.5C152.5 73.6259 162.126 64 174 64C185.874 64 195.5 73.6259 195.5 85.5Z"
+                        stroke="var(--primary)" stroke-width="3" />
+                    <path d="M129 107C129 118.046 137.954 127 149 127H154C165.046 127 174 118.046 174 107"
+                        stroke="var(--primary)" stroke-width="3" stroke-linecap="round" />
+                </svg>
+                <h2>FamlyChat</h2>
+                <p>Envie e receba mensagens, fotos, áudios e documentos em tempo real com sua família.</p>
+            </div>
+
+            <div class="chat-container" id="chat-container" style="display: none;">
+                <div class="chat-header">
+                    <button class="icon-btn btn-back" id="btn-back" title="Voltar">
+                        <i class="bi bi-arrow-left"></i>
+                    </button>
+                    <div class="avatar-wrapper">
+                        <div class="avatar" id="chat-avatar">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                        <div class="online-indicator" id="online-indicator" style="display: none;"></div>
+                    </div>
+                    <div class="chat-header-info" id="chat-header-info-btn" style="cursor: pointer;">
+                        <div class="chat-header-name" id="chat-name">Nome do Contato</div>
+                        <div class="chat-header-status" id="chat-status">offline</div>
+                    </div>
+                    <div class="chat-header-actions">
+                        <button class="icon-btn" id="btn-search-messages" title="Buscar mensagens">
+                            <i class="bi bi-search"></i>
+                        </button>
+                        <div style="position: relative;">
+                            <button class="icon-btn" id="btn-chat-menu" title="Mais opções">
+                                <i class="bi bi-three-dots-vertical"></i>
+                            </button>
+                            <div class="dropdown-menu" id="chat-menu">
+                                <div class="dropdown-item" id="chat-menu-info">
+                                    <i class="bi bi-info-circle"></i>
+                                    <span>Info do grupo/contato</span>
+                                </div>
+                                <div class="dropdown-item" id="chat-menu-media">
+                                    <i class="bi bi-image"></i>
+                                    <span>Mídia, links e docs</span>
+                                </div>
+                                <div class="dropdown-item" id="chat-menu-mute">
+                                    <i class="bi bi-bell-slash"></i>
+                                    <span>Silenciar notificações</span>
+                                </div>
+                                <div class="dropdown-item" id="chat-menu-clear">
+                                    <i class="bi bi-eraser"></i>
+                                    <span>Limpar conversa</span>
+                                </div>
+                                <div class="dropdown-item" id="chat-menu-block">
+                                    <i class="bi bi-person-x"></i>
+                                    <span>Bloquear contato</span>
+                                </div>
+                                <div class="dropdown-item danger" id="chat-menu-leave">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                    <span>Sair do grupo</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-search-bar" id="chat-search-bar" style="display: none;">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="chat-search-input" placeholder="Buscar nesta conversa...">
+                    <span id="chat-search-count" class="chat-search-count"></span>
+                    <button class="icon-btn" id="btn-search-prev" title="Anterior">
+                        <i class="bi bi-chevron-up"></i>
+                    </button>
+                    <button class="icon-btn" id="btn-search-next" title="Próxima">
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+                    <button class="icon-btn" id="btn-search-close" title="Fechar busca">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+
+                <div class="chat-messages" id="chat-messages"></div>
+
+                <div class="typing-indicator" id="typing-indicator">
+                    <span id="typing-text">digitando</span>
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+
+                <div class="chat-input-area">
+                    <progress id="upload-progress" max="100" value="0" style="display: none; width: 100%; height: 4px; margin-bottom: 8px;"></progress>
+
+                    <div class="reply-preview" id="reply-preview">
+                        <div class="reply-info">
+                            <div class="reply-to" id="reply-to-name">Respondendo a</div>
+                            <div class="reply-text" id="reply-to-text">Texto da mensagem</div>
+                        </div>
+                        <button type="button" class="icon-btn" id="btn-cancel-reply" title="Cancelar resposta">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+
+                    <div class="attachment-preview" id="attachment-preview">
+                        <div class="attachment-info">
+                            <span class="attachment-icon" id="attachment-icon">📎</span>
+                            <div class="attachment-details">
+                                <h4 id="attachment-name">arquivo.pdf</h4>
+                                <span id="attachment-size">125 KB</span>
+                            </div>
+                        </div>
+                        <button type="button" class="icon-btn" id="btn-remove-attachment" title="Remover anexo">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+
+                    <form class="chat-input-wrapper" id="message-form">
+                        <div style="position: relative;">
+                            <button type="button" class="icon-btn" id="btn-attachment" title="Anexar">
+                                <i class="bi bi-plus"></i>
+                            </button>
+                            <div class="dropdown-menu attachment-menu" id="attachment-menu">
+                                <div class="dropdown-item" id="attach-photo">
+                                    <i class="bi bi-image"></i>
+                                    <span>Fotos e Vídeos</span>
+                                </div>
+                                <div class="dropdown-item" id="attach-doc">
+                                    <i class="bi bi-file-earmark-text"></i>
+                                    <span>Documento</span>
+                                </div>
+                            </div>
+                        </div>
+                        <input type="file" id="file-upload-photo" style="display: none;" accept="image/*,video/*">
+                        <input type="file" id="file-upload-doc" style="display: none;" accept="*/*">
+
+                        <textarea class="chat-input" id="message-input" placeholder="Digite uma mensagem" rows="1"
+                            autocomplete="off"></textarea>
+                        <button type="button" class="icon-btn" id="btn-record" title="Gravar áudio">
+                            <i class="bi bi-mic-fill"></i>
+                        </button>
+                        <button type="submit" class="send-btn" id="btn-send" title="Enviar">
+                            <i class="bi bi-send-fill"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-panel" id="settings-panel">
+            <div class="settings-header">
+                <button class="icon-btn" id="btn-close-settings" title="Voltar">
+                    <i class="bi bi-arrow-left"></i>
+                </button>
+                <h2>Configurações</h2>
+            </div>
+            <div class="settings-profile">
+                <div class="settings-avatar">
+                    <div class="avatar" id="settings-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <button class="edit-avatar-btn" id="btn-edit-avatar" title="Alterar foto">
+                        <i class="bi bi-camera-fill"></i>
+                    </button>
+                    <input type="file" id="avatar-upload" accept="image/*" style="display: none;">
+                </div>
+                <h3 id="settings-name">Seu Nome</h3>
+                <p id="settings-email">email@exemplo.com</p>
+                <p id="settings-status" style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;"></p>
+            </div>
+            <div class="settings-list">
+                <div class="settings-item" id="settings-profile-edit">
+                    <i class="bi bi-person"></i>
+                    <div class="settings-item-info">
+                        <div class="settings-item-title">Dados da conta</div>
+                        <div class="settings-item-desc">Nome, recado e senha</div>
+                    </div>
+                </div>
+
+                <div class="settings-item" id="settings-blocked-users">
+                    <i class="bi bi-person-slash"></i>
+                    <div class="settings-item-info">
+                        <div class="settings-item-title">Contatos bloqueados</div>
+                        <div class="settings-item-desc">Gerenciar contatos bloqueados</div>
+                    </div>
+                </div>
+
+                <div class="settings-item" id="settings-check-updates" style="display: none;">
+                    <i class="bi bi-arrow-clockwise"></i>
+                    <div class="settings-item-info">
+                        <div class="settings-item-title">Verificar atualizações</div>
+                        <div class="settings-item-desc">Buscar novas versões do app</div>
+                    </div>
+                </div>
+
+                <div class="settings-item" id="settings-app-version" style="display: none;">
+                    <i class="bi bi-info-circle"></i>
+                    <div class="settings-item-info">
+                        <div class="settings-item-title">Versão do app</div>
+                        <div class="settings-item-desc" id="app-version-text">1.0.0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Adicionar Contato -->
+    <div class="modal-overlay" id="modal-add-contact">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Adicionar Contato</h3>
+                <button class="icon-btn" id="close-add-contact">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="add-contact-email">Email do contato</label>
+                    <input type="email" id="add-contact-email" placeholder="email@exemplo.com">
+                </div>
+                <div id="add-contact-error" class="error-message"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-add-contact">Cancelar</button>
+                <button class="btn btn-success" id="confirm-add-contact">Adicionar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Criar Grupo -->
+    <div class="modal-overlay" id="modal-create-group">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Novo Grupo</h3>
+                <button class="icon-btn" id="close-create-group">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="group-name-input">Nome do grupo</label>
+                    <input type="text" id="group-name-input" placeholder="Ex: Família Silva">
+                </div>
+                <div class="form-group">
+                    <label>Selecione os membros</label>
+                    <div id="contacts-for-group" class="contacts-list"></div>
+                </div>
+                <div class="group-member-chips" id="selected-members"></div>
+                <div id="create-group-error" class="error-message" style="margin-top: 10px;"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-create-group">Cancelar</button>
+                <button class="btn btn-success" id="confirm-create-group">Criar Grupo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Opções da Mensagem -->
+    <div class="modal-overlay" id="modal-message-options">
+        <div class="modal-content" style="max-width: 300px;">
+            <div class="modal-header">
+                <h3>Opções</h3>
+                <button class="icon-btn" id="close-message-options">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="modal-body" style="padding: 10px;">
+                <div class="dropdown-item" id="opt-reply">
+                    <i class="bi bi-reply-fill"></i>
+                    <span>Responder</span>
+                </div>
+                <div class="dropdown-item" id="opt-copy">
+                    <i class="bi bi-clipboard"></i>
+                    <span>Copiar texto</span>
+                </div>
+                <div class="dropdown-item" id="opt-edit">
+                    <i class="bi bi-pencil-fill"></i>
+                    <span>Editar</span>
+                </div>
+                <div class="dropdown-item danger" id="opt-delete">
+                    <i class="bi bi-trash-fill"></i>
+                    <span>Excluir</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Editar Mensagem -->
+    <div class="modal-overlay" id="modal-edit-message">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Editar Mensagem</h3>
+                <button class="icon-btn" id="close-edit-message">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <textarea id="edit-message-text" rows="3"
+                        style="width: 100%; padding: 12px; background: var(--input-bg); border: none; border-radius: 8px; color: var(--text-primary); resize: none;"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-edit-message">Cancelar</button>
+                <button class="btn btn-success" id="save-edit-message">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Info do Contato / Grupo -->
+    <div class="modal-overlay" id="modal-contact-info">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Informações</h3>
+                <button class="icon-btn" id="close-contact-info">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-profile" style="padding: 10px 0 20px; position: relative;">
+                    <div class="settings-avatar">
+                        <div class="avatar" id="contact-info-avatar">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                        <button class="edit-avatar-btn" id="btn-edit-group-photo" style="display: none;" title="Alterar foto do grupo">
+                            <i class="bi bi-camera-fill"></i>
+                        </button>
+                        <input type="file" id="group-photo-upload" accept="image/*" style="display: none;">
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 6px;">
+                        <h3 id="contact-info-name">Nome</h3>
+                        <button type="button" class="icon-btn" id="btn-edit-group-name" style="display: none; width: 30px; height: 30px; font-size: 14px;" title="Editar nome do grupo">
+                            <i class="bi bi-pencil-fill"></i>
+                        </button>
+                    </div>
+                    <div id="edit-group-name-row" style="display: none; gap: 8px; margin: 10px auto 0; max-width: 280px; align-items: center;">
+                        <input type="text" id="edit-group-name-input" placeholder="Novo nome do grupo" style="flex: 1; padding: 8px 10px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-size: 14px;">
+                        <button type="button" class="btn btn-success" id="save-group-name-btn" style="padding: 8px 12px; font-size: 13px;">Salvar</button>
+                    </div>
+                    <p id="contact-info-status" style="color: var(--text-secondary); font-size: 13px;">Status</p>
+                </div>
+
+                <div class="settings-list" style="max-height: 280px;">
+                    <div id="individual-info-section">
+                        <div class="settings-item" style="cursor: default;">
+                            <i class="bi bi-envelope"></i>
+                            <div class="settings-item-info">
+                                <div class="settings-item-title">Email</div>
+                                <div class="settings-item-desc" id="contact-info-email">-</div>
+                            </div>
+                        </div>
+                        <div class="settings-item" style="cursor: default;">
+                            <i class="bi bi-clock"></i>
+                            <div class="settings-item-info">
+                                <div class="settings-item-title">Última visualização</div>
+                                <div class="settings-item-desc" id="contact-info-last-seen">-</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="group-info-section" style="display: none;">
+                        <div class="settings-item" id="contact-info-type-row" style="cursor: default;">
+                            <i class="bi bi-people-fill"></i>
+                            <div class="settings-item-info">
+                                <div class="settings-item-title">Tipo</div>
+                                <div class="settings-item-desc" id="contact-info-type">Grupo</div>
+                            </div>
+                        </div>
+
+                        <div class="settings-item" id="btn-add-group-member" style="display: none; color: var(--primary); cursor: pointer;">
+                            <i class="bi bi-person-plus-fill" style="color: var(--primary);"></i>
+                            <div class="settings-item-info">
+                                <div class="settings-item-title" style="color: var(--primary);">Adicionar participante</div>
+                            </div>
+                        </div>
+
+                        <div style="padding: 16px 4px 0;">
+                            <h4 style="margin-bottom: 12px; font-size: 14px; color: var(--text-secondary);">Membros do grupo</h4>
+                            <div id="contact-info-members" class="contacts-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="close-contact-info-footer">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Adicionar Participante ao Grupo -->
+    <div class="modal-overlay" id="modal-add-group-member">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Adicionar Participante</h3>
+                <button class="icon-btn" id="close-add-group-member">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="available-contacts-for-group" class="contacts-list"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-add-group-member">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Mídia, Links e Docs -->
+    <div class="modal-overlay" id="modal-media">
+        <div class="modal-content" style="max-width: 640px;">
+            <div class="modal-header">
+                <h3>Mídia, links e docs</h3>
+                <button class="icon-btn" id="close-media">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <h4 style="margin-bottom: 8px; font-size: 14px; color: var(--text-secondary);">Fotos e vídeos</h4>
+                <div id="media-photos" class="media-grid" style="margin-bottom: 16px;"></div>
+
+                <h4 style="margin-bottom: 8px; font-size: 14px; color: var(--text-secondary);">Áudios</h4>
+                <div id="media-audios" class="media-list" style="margin-bottom: 16px;"></div>
+
+                <h4 style="margin-bottom: 8px; font-size: 14px; color: var(--text-secondary);">Documentos</h4>
+                <div id="media-docs" class="media-list" style="margin-bottom: 16px;"></div>
+
+                <h4 style="margin-bottom: 8px; font-size: 14px; color: var(--text-secondary);">Links</h4>
+                <div id="media-links" class="media-list"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="close-media-footer">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Dados da Conta -->
+    <div class="modal-overlay" id="modal-profile-edit">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Dados da conta</h3>
+                <button class="icon-btn" id="close-profile-edit">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+                <div class="form-group">
+                    <label for="profile-name-input">Nome</label>
+                    <input type="text" id="profile-name-input" placeholder="Seu nome">
+                </div>
+                <div class="form-group">
+                    <label for="profile-status-input">Recado / Status</label>
+                    <input type="text" id="profile-status-input" placeholder="Seu status">
+                </div>
+                <div class="form-group">
+                    <label for="profile-email-input">Email (identificador da conta)</label>
+                    <input type="email" id="profile-email-input" readonly style="opacity: 0.7; cursor: not-allowed;">
+                </div>
+                <div class="form-group">
+                    <label for="profile-password-input">Nova senha</label>
+                    <input type="password" id="profile-password-input"
+                        placeholder="Deixe em branco para manter a atual">
+                </div>
+                <div id="profile-edit-error" class="error-message"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-profile-edit">Cancelar</button>
+                <button class="btn btn-success" id="save-profile-edit">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Contatos Bloqueados -->
+    <div class="modal-overlay" id="modal-blocked-users">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Contatos bloqueados</h3>
+                <button class="icon-btn" id="close-blocked-users">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="blocked-users-list" class="contacts-list"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-blocked-users">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Visualizador de Imagem -->
+    <div class="image-viewer-overlay" id="image-viewer">
+        <div class="image-viewer-header">
+            <button class="icon-btn" id="close-image-viewer" title="Fechar">
+                <i class="bi bi-x-lg"></i>
+            </button>
+            <button class="icon-btn" id="download-image-viewer" title="Baixar">
+                <i class="bi bi-download"></i>
+            </button>
+        </div>
+        <div class="image-viewer-content">
+            <img id="image-viewer-img" src="" alt="Visualizador de imagem">
+        </div>
+    </div>
+
+    <div class="toast" id="toast">
+        <i class="bi bi-check-circle-fill"></i>
+        <span id="toast-message">Mensagem</span>
+    </div>
+
+    <script src="capacitor.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-messaging-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="capacitor-setup.js"></script>
+    <script src="live-update.js"></script>
+    <script src="app.js"></script>
+
+    <script>
+        (function () {
+            if (!window.isCapacitor || !window.LiveUpdateManager) return;
+
+            const settingsCheckUpdates = document.getElementById('settings-check-updates');
+            const settingsAppVersion = document.getElementById('settings-app-version');
+
+            if (settingsCheckUpdates) {
+                settingsCheckUpdates.style.display = 'flex';
+                settingsCheckUpdates.addEventListener('click', async () => {
+                    try {
+                        await window.LiveUpdateManager.checkForUpdates();
+                    } catch (error) {
+                        console.error('Erro ao verificar atualizações:', error);
+                    }
+                });
+            }
+
+            if (settingsAppVersion) {
+                settingsAppVersion.style.display = 'flex';
+                window.LiveUpdateManager.getCurrentVersion().then((bundle) => {
+                    const versionText = document.getElementById('app-version-text');
+                    if (versionText) {
+                        versionText.textContent = bundle.version || '1.0.0';
+                    }
+                }).catch(() => {
+                    const versionText = document.getElementById('app-version-text');
+                    if (versionText) versionText.textContent = '1.0.0';
+                });
+            }
+        })();
+    </script>
+</body>
+
+</html>

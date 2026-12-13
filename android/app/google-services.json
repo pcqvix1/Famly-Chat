@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "977105798054",
+    "firebase_url": "https://famly-8f61d-default-rtdb.firebaseio.com",
+    "project_id": "famly-8f61d",
+    "storage_bucket": "famly-8f61d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:977105798054:android:dea2f6b0756fd5bd9cc567",
+        "android_client_info": {
+          "package_name": "com.famly.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDs08446aE2ASW-YrzrYYIo5a3SU4XS7yI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
