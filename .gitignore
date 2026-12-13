@@ -13,6 +13,7 @@ android/build/
 android/.kotlin/
 android/.gradle/
 android/.idea/
+.firebase
 
 serviceAccountKey.json
 notification-server/node_modules/
